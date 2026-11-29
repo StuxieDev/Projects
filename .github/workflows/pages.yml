@@ -27,12 +27,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
       # Only the site goes up: upload-pages-artifact has no exclude option, so copy the repo into _site without the
-      # repo's own files (workflows, tests, commit and dev scripts, docs for contributors). CHANGELOG.md and VERSION.md
+      # repo's own files (workflows, tests, the build and commit and dev scripts, docs for contributors). CHANGELOG.md and VERSION.md
       # stay: the changelog page and the footer's version link read them.
       - name: Collect the site
         run: |
           rsync -a ./ _site/ \
-            --exclude '.git/' --exclude '.github/' --exclude '_site/' --exclude 'tests/' \
+            --exclude '.git/' --exclude '.github/' --exclude '_site/' --exclude 'tests/' --exclude 'scripts/' \
             --exclude '*.sh' --exclude '*.bat' --exclude 'dev-server.js' \
             --exclude 'README.md' --exclude 'CONTRIBUTING.md' \
             --exclude '.gitignore' --exclude '.gitattributes'

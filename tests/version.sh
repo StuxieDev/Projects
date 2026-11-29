@@ -32,12 +32,19 @@ assets_current() {
     stale="$(grep -rhoE '"/assets/(css|js)/[^"]+\.(css|js)[^"]*"' --include=*.html "$ROOT" | grep -v "?v=$VERSION\"\$")"
     [ -z "$stale" ] || { echo "$stale" | sort -u | sed 's/^/       stale: /'; return 1; }
 }
+# The same for the five icon tags in every <head> (favicon.ico, icon-32/192.png, apple-touch-icon.png, site.webmanifest).
+icons_current() {
+    local stale
+    stale="$(grep -rhoE 'href="/(favicon\.ico|assets/img/icon-(32|192)\.png|apple-touch-icon\.png|site\.webmanifest)[^"]*"' --include=*.html "$ROOT" | grep -v "?v=$VERSION\"\$")"
+    [ -z "$stale" ] || { echo "$stale" | sort -u | sed 's/^/       stale: /'; return 1; }
+}
 
 check "VERSION.md ($VERSION) is a Date Version (YY.MM.DD or YY.MM.DD-N)" is_datever
 check "VERSION.md ($VERSION) is a real calendar date" is_real_date
 check "VERSION.md ($VERSION) isn't dated in the future (UTC)" not_future
 check "the newest '## v...' heading in CHANGELOG.md is VERSION.md" changelog_leads
 check "every page's /assets/ CSS and JS links carry ?v=$VERSION" assets_current
+check "every page's icon and manifest links carry ?v=$VERSION" icons_current
 
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

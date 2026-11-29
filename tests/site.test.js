@@ -1,13 +1,23 @@
 #!/usr/bin/env node
 // Static-site checks: node tests/site.test.js
-// Every page's favicon tags and Discord component embed, the web-root icon files,
-// and the changelog renderer's handling of Date Version headings.
+// Every page's icon tags, no-noindex and Discord component embed, the icon files and manifest,
+// sitemap.xml, the /sitemap page, footers and the live robots.txt, and the changelog renderer's
+// handling of Date Version headings. The local copy (dev server) is checked by tests/server.test.js.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
 
 const ROOT = path.join(__dirname, "..");
+const VERSION = fs.readFileSync(path.join(ROOT, "VERSION.md"), "utf8").trim();
+const BASE_URL = "https://" + fs.readFileSync(path.join(ROOT, "CNAME"), "utf8").trim();
+const ICON_TAGS = [
+  `<link rel="icon" href="/favicon.ico?v=${VERSION}" sizes="48x48">`,
+  `<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icon-32.png?v=${VERSION}">`,
+  `<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=${VERSION}">`,
+  `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=${VERSION}">`,
+  `<link rel="manifest" href="/site.webmanifest?v=${VERSION}">`,
+];
 let pass = 0, fail = 0;
 function check(name, fn) {
   try { fn(); pass++; console.log("ok   - " + name); }
@@ -34,12 +44,12 @@ for (const file of pages(ROOT)) {
   if (!/<head/.test(html)) continue;
   const head = html.slice(html.indexOf("<head"), html.indexOf("</head>"));
 
-  check(rel + ": favicon tags", () => {
-    assert(head.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'));
-    assert(head.includes('<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png">'));
-    assert(head.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'));
-    assert(head.includes('<link rel="manifest" href="/site.webmanifest">'));
+  check(rel + ": the five icon tags, each with ?v=" + VERSION, () => {
+    for (const tag of ICON_TAGS) assert(head.includes(tag), "missing " + tag);
   });
+
+  // The committed files are the live site (only main is published), and live never carries noindex.
+  check(rel + ": no noindex (the live site is indexable)", () => assert(!/noindex/i.test(html)));
 
   const m = head.match(/<script id="discord:component-embed" type="application\/json">([\s\S]*?)<\/script>/);
   if (rel === "404.html" || rel === "changelog/index.html") {
@@ -80,17 +90,69 @@ check("favicon.ico is a PNG-in-ICO with 16, 32 and 48", () => {
   assert.deepStrictEqual(sizes.sort((a, c) => a - c), [16, 32, 48]);
 });
 
-check("apple-touch-icon.png is 180x180", () => {
-  const b = fs.readFileSync(path.join(ROOT, "apple-touch-icon.png"));
-  assert.strictEqual(b.readUInt32BE(16), 180); assert.strictEqual(b.readUInt32BE(20), 180);
+// PNG header: width, height, and colour type (2 = RGB, no transparency; 6 = RGBA)
+function pngInfo(rel) {
+  const b = fs.readFileSync(path.join(ROOT, rel));
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), type: b[25] };
+}
+
+check("apple-touch-icon.png is 180x180 on a solid background", () => {
+  const p = pngInfo("apple-touch-icon.png");
+  assert.strictEqual(p.w, 180); assert.strictEqual(p.h, 180);
+  assert.strictEqual(p.type, 2, "has an alpha channel (iOS fills transparency with black)");
+});
+
+check("icon-32.png, icon-192.png and both 512s have the right sizes", () => {
+  for (const [rel, s] of [["assets/img/icon-32.png", 32], ["assets/img/icon-192.png", 192], ["assets/img/icon-512.png", 512], ["assets/img/icon-maskable-512.png", 512]]) {
+    const p = pngInfo(rel);
+    assert(p.w === s && p.h === s, rel + " is " + p.w + "x" + p.h);
+  }
+  assert.strictEqual(pngInfo("assets/img/icon-maskable-512.png").type, 2, "the maskable icon must be on a solid background");
 });
 
 check("site.webmanifest has the required fields and icons exist", () => {
   const w = JSON.parse(fs.readFileSync(path.join(ROOT, "site.webmanifest"), "utf8"));
-  assert(w.name && w.short_name && w.start_url === "/" && w.display === "browser" && w.theme_color && w.background_color);
-  assert(w.icons.some(i => i.sizes === "192x192"));
+  assert(w.name && w.short_name && w.start_url === "/" && w.display === "standalone" && w.theme_color && w.background_color);
+  assert(w.icons.some(i => i.sizes === "192x192" && !i.purpose));
+  assert(w.icons.some(i => i.sizes === "512x512" && !i.purpose));
   assert(w.icons.some(i => i.sizes === "512x512" && i.purpose === "maskable"));
   w.icons.forEach(i => assert(fs.existsSync(path.join(ROOT, i.src)), i.src));
+});
+
+// sitemap.xml and sitemap/index.html are both built from PAGES in scripts/build-sitemap.py (CI also runs its --check).
+const locs = [...fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+check("sitemap.xml is a sitemaps.org 0.9 urlset of absolute URLs on " + BASE_URL, () => {
+  assert(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+  assert(locs.length >= 10, locs.length + " URLs");
+  for (const l of locs) assert(l.startsWith(BASE_URL + "/"), l);
+});
+check("sitemap.xml lists every page: home, changelogs, the legal hub and its 6 pages, the sitemap", () => {
+  for (const p of ["/", "/changelogs/", "/legal/", "/legal/privacy/", "/legal/terms/", "/legal/cookies/", "/legal/imprint/", "/legal/disclaimer/", "/legal/opt-out/", "/sitemap/"]) {
+    assert(locs.includes(BASE_URL + p), "missing " + p);
+  }
+  for (const l of locs) {
+    const rel = l.slice(BASE_URL.length).replace(/^\//, "");
+    assert(fs.existsSync(path.join(ROOT, rel, "index.html")), "no page for " + l);
+  }
+});
+check("the /sitemap page links every URL in sitemap.xml, and points to sitemap.xml", () => {
+  const page = fs.readFileSync(path.join(ROOT, "sitemap", "index.html"), "utf8");
+  for (const l of locs) assert(page.includes(`<a href="${l.slice(BASE_URL.length)}" class="legal-card">`), "no card for " + l);
+  assert(page.includes('<a href="/sitemap.xml">'));
+  assert(page.includes('class="breadcrumb"'));
+});
+check("every page with a footer links Boring Legal Stuff and, next to it, Sitemap", () => {
+  for (const file of pages(ROOT)) {
+    const html = fs.readFileSync(file, "utf8");
+    if (!html.includes('class="footer-links"')) continue;
+    assert(/<a href="\/legal\/">Boring Legal Stuff<\/a>\s*<a href="\/sitemap\/">Sitemap<\/a>/.test(html), path.relative(ROOT, file));
+  }
+});
+check("robots.txt (the live site's) allows all, advertises the sitemap, and has no Disallow", () => {
+  const r = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
+  assert(/^User-agent: \*$/m.test(r) && /^Allow: \/$/m.test(r));
+  assert(r.includes("Sitemap: " + BASE_URL + "/sitemap.xml"));
+  assert(!/Disallow/i.test(r));
 });
 
 // The changelog renderer must accept Date Version headings and keep the global section order.

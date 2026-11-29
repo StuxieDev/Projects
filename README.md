@@ -47,6 +47,25 @@
 
 This table (and the matching cards on the site) is the source of truth for what's featured — update both together when a project is added, retired, or renamed. Keep it in step with the portfolio on [stuxie.dev](https://stuxie.dev/portfolio) (`data/portfolio.json` in StuxieDev/Website), which lists the same projects plus retired versions. A card with `data-state="development"` shows an **In development** badge.
 
+## Structure
+
+```
+index.html                 the projects list (home)
+changelogs/                the changelog page (renders CHANGELOG.md); changelog/ redirects to it
+legal/                     Boring Legal Stuff: the hub and its six pages, one folder each
+sitemap/, sitemap.xml      the sitemap page and XML, both built from PAGES in scripts/build-sitemap.py
+robots.txt                 the live site's (allows all, advertises the sitemap)
+404.html                   GitHub Pages' not-found page
+favicon.ico, apple-touch-icon.png, site.webmanifest
+                           the icon set and web manifest at the web root (built by scripts/make-icons.php)
+assets/                    CSS, JS, fonts and images (assets/img/icon-*.png are the rest of the icon set)
+scripts/                   build-sitemap.py, make-icons.php, check-repo-links.sh (not published)
+tests/                     site.test.js, server.test.js (the dev server), version.sh
+dev-server.js / .sh / .bat the local dev server
+```
+
+Only `main` is published, so there is no hosted staging or test copy. Local copies (the dev server) send `noindex, nofollow` on every response and a robots.txt without the sitemap; the live site never carries noindex.
+
 ## Local development
 
 ```

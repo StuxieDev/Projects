@@ -18,7 +18,7 @@ jobs:
       - name: Key files exist
         run: |
           set -euo pipefail
-          for f in index.html 404.html CNAME favicon.ico apple-touch-icon.png site.webmanifest changelogs/index.html changelog/index.html assets/js/changelogs.js legal/index.html legal/privacy/index.html legal/terms/index.html legal/cookies/index.html legal/imprint/index.html legal/disclaimer/index.html legal/opt-out/index.html sitemap.xml sitemap/index.html robots.txt README.md CHANGELOG.md VERSION.md CONTRIBUTING.md commit.sh commit.bat; do
+          for f in index.html 404.html CNAME favicon.ico apple-touch-icon.png site.webmanifest assets/img/icon-32.png assets/img/icon-192.png assets/img/icon-512.png assets/img/icon-maskable-512.png scripts/make-icons.php changelogs/index.html changelog/index.html assets/js/changelogs.js legal/index.html legal/privacy/index.html legal/terms/index.html legal/cookies/index.html legal/imprint/index.html legal/disclaimer/index.html legal/opt-out/index.html sitemap.xml sitemap/index.html robots.txt README.md CHANGELOG.md VERSION.md CONTRIBUTING.md commit.sh commit.bat; do
             if [ ! -f "$f" ]; then echo "::error::Missing $f"; exit 1; fi
           done
       - name: HTML parses and local links resolve
@@ -79,3 +79,7 @@ jobs:
         run: bash tests/version.sh
       - name: Site checks
         run: node tests/site.test.js
+      - name: Sitemap files match the page list
+        run: python3 scripts/build-sitemap.py --check
+      - name: Local copy (dev server) checks
+        run: node tests/server.test.js
