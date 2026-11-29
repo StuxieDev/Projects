@@ -4,6 +4,39 @@ All notable changes to StuxieDev Projects are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Date Versioning](https://datevers.ing) since v26.10.23 (`YY.MM.DD`, the UTC release date, with `-1`, `-2`… for later releases the same day); earlier releases used [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v26.11.29
+
+### Added
+
+- **The sitemap page groups its cards**: The site (Home, Changelogs), Boring Legal Stuff (the hub and its six pages)
+  and Finding your way (the Sitemap). `sitemap/index.html` and `sitemap.xml` are still built from the one page list
+  in `scripts/build-sitemap.py`, which now has a `--check` mode that CI runs, so neither can drift from the list.
+- **The full site icon set**, built by `scripts/make-icons.php` (run by hand, PHP with GD) from
+  `assets/img/icon-512.png`: `favicon.ico` (16, 32 and 48), a new `assets/img/icon-32.png`, `icon-192.png`, the
+  maskable 512 and `apple-touch-icon.png`, the last two on the site's dark background with no transparency.
+- **Every page's `<head>` has the five icon tags**: favicon.ico, the 32 and 192 px PNGs, the 180 px Apple touch icon
+  and the web manifest, each with `?v=` set to the release so browsers pick up a new icon.
+- **Local copies are never indexable**: the dev server sends `X-Robots-Tag: noindex, nofollow` on every response,
+  adds `<meta name="robots" content="noindex, nofollow">` to every page, and serves a robots.txt that allows crawling
+  but advertises no sitemap. The live site (only `main` is published) keeps its robots.txt with the sitemap and has no
+  noindex anywhere.
+- **Tests**: `tests/server.test.js` starts the dev server and checks the icon files and manifest are served (the
+  manifest as `application/manifest+json`), every page in the sitemap returns 200 with the five icon tags and
+  noindex, the sitemap page links every page, and the local robots.txt has no sitemap. `tests/site.test.js` now checks
+  sitemap.xml's absolute URLs, the sitemap page's cards, the Sitemap link next to Boring Legal Stuff in every footer,
+  the live robots.txt, and that no page carries noindex; `tests/version.sh` checks the icon links' `?v=` too.
+
+### Changed
+
+- **The web manifest opens the site standalone** (`"display": "standalone"`), and its theme and background colours,
+  like every page's `theme-color`, now match the site's dark background (`#120915`).
+- **The old `/changelog/` redirect page drops its noindex**: it keeps its canonical link to `/changelogs/`.
+- **The live site no longer publishes the `scripts/` folder** (the sitemap and icon build scripts).
+
+### Fixed
+
+- **The Changelogs page's footer was missing its Sitemap link** next to Boring Legal Stuff.
+
 ## v26.11.28-2
 
 ### Changed
