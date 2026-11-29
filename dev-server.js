@@ -6,6 +6,13 @@
 // forced on for local runs without ever touching (or risking a commit of)
 // the real, gitignored-free, always-`false` file in assets/js/dev-mode.js.
 //
+// It is also the site's only non-live environment: GitHub Pages publishes main alone (staging and
+// test have no hosted copy), so the committed files are the live site's, with no noindex anywhere
+// and a robots.txt that advertises the sitemap. A local copy must never be indexed, so this server
+// sends "X-Robots-Tag: noindex, nofollow" on every response, adds <meta name="robots"> to every
+// page, and serves a robots.txt that allows crawling (so crawlers can see the noindex) but leaves
+// the sitemap out. With or without --no-dev-mode: a local copy is never the live site.
+//
 // Usage: node dev-server.js [port] [--no-dev-mode] [--lan]
 //   --lan   listen on all interfaces so phones and other devices on your network can open it
 //           (prints the addresses to open); default is 127.0.0.1 only
@@ -48,8 +55,19 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8",
 };
 
+const NOINDEX = "noindex, nofollow";
+const LOCAL_ROBOTS = "# A local copy of StuxieDev Projects. Every response here sends noindex, nofollow,\n" +
+  "# so crawling stays allowed (to see that) and no sitemap is advertised.\nUser-agent: *\nAllow: /\n";
+
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent(req.url.split("?")[0]);
+  res.setHeader("X-Robots-Tag", NOINDEX);
+
+  if (urlPath === "/robots.txt") {
+    res.writeHead(200, { "Content-Type": MIME[".txt"] });
+    res.end(LOCAL_ROBOTS);
+    return;
+  }
 
   if (urlPath === "/assets/js/dev-mode.js") {
     res.writeHead(200, { "Content-Type": MIME[".js"] });
@@ -84,6 +102,11 @@ const server = http.createServer((req, res) => {
 
   const ext = path.extname(found);
   res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+  if (ext === ".html") {
+    const html = fs.readFileSync(found, "utf8");
+    res.end(html.replace(/<head>/i, `<head>\n  <meta name="robots" content="${NOINDEX}">`));
+    return;
+  }
   fs.createReadStream(found).pipe(res);
 });
 
