@@ -4,6 +4,19 @@ All notable changes to StuxieDev Projects are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Date Versioning](https://datevers.ing) since v26.10.23 (`YY.MM.DD`, the UTC release date, with `-1`, `-2`… for later releases the same day); earlier releases used [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v26.11.29-1
+
+### Added
+
+- **Fluxer.Dad and Fluxer.How cards.** Fluxer.Dad (fluxer.dad), the fan-made pet-the-founder page, is live with its own
+  status monitor; Fluxer.How, FluxerHost's docs site made by StuxieDev, is in development and coming soon, with no link yet.
+
+### Changed
+
+- **Fluxer.Now is now Setup.Fluxer.Now**, at setup.fluxer.now, with its red logo and FluxerHost's own credit wording.
+- **Fluxer Music is now written Fluxer.Music**, co-owned by Ziad Agamy and StuxieDev, and mentions its music from AGAMY
+  and Stux Sharp. Fluxer.Life's card mentions fluxer.life/name and its partnership with FluxerHost.
+
 ## v26.11.29
 
 ### Added
