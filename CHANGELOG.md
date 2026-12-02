@@ -4,6 +4,18 @@ All notable changes to StuxieDev Projects are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Date Versioning](https://datevers.ing) since v26.10.23 (`YY.MM.DD`, the UTC release date, with `-1`, `-2`… for later releases the same day); earlier releases used [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v26.12.02
+
+### Added
+
+- **A Stoots card**: StuxieDev's fast, light, safety-focused fediverse server, a hard fork of GoToSocial. It's in
+  development, with links to its website (stoots.stuxie.dev, coming soon), its docs and its repository. The README's
+  project table lists Stoots and the Stoots website.
+
+### Changed
+
+- **StuxieDev Social runs Stoots**, so its card and README row say Stoots instead of GoToSocial.
+
 ## v26.11.29-1
 
 ### Added
