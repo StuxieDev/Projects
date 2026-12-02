@@ -20,7 +20,9 @@
 | Project | What it is | Site | Repo |
 |---|---|---|---|
 | StuxieDev Website | Version 2 of StuxieDev's home: portfolio, organisations, and links to everything else, fully custom PHP/CSS/JS (the old WordPress site is at [v1.stuxie.dev](https://v1.stuxie.dev)) | [stuxie.dev](https://stuxie.dev) | — |
-| StuxieDev Social | StuxieDev's own Fediverse server (GoToSocial), home of @stuxiedev@stuxie.dev | [social.stuxie.dev](https://social.stuxie.dev) | — (private) |
+| StuxieDev Social | StuxieDev's own Fediverse server (Stoots), home of @stuxiedev@stuxie.dev | [social.stuxie.dev](https://social.stuxie.dev) | — (private) |
+| Stoots | **In development.** StuxieDev's fast, light, safety-focused fediverse server, a hard fork of GoToSocial ([docs](https://docs.stoots.stuxie.dev)) | — | [StuxieDev/Stoots](https://github.com/StuxieDev/Stoots) |
+| Stoots Website | **In development.** Stoots' website, coming soon | [stoots.stuxie.dev](https://stoots.stuxie.dev) | [StuxieDev/StootsWebsite](https://github.com/StuxieDev/StootsWebsite) |
 | Fluxer Music | The website of Fluxer Music, a community on Fluxer for everyone who makes music, run with Ziad Agamy | [fluxer.music](https://fluxer.music) | — (private) |
 | Fluxer.Now | Plain-English guides for moving from Discord to Fluxer, built and maintained by StuxieDev for FluxerHost | [fluxer-now.stuxie.dev](https://fluxer-now.stuxie.dev) | — (private) |
 | Fluxer.Life | **In development.** An unofficial fan project for Fluxer: a joke life-status page with four silly needs to keep topped up | [fluxer.life](https://fluxer.life) | — (private) |
