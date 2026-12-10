@@ -27,7 +27,7 @@
 | Fluxer.Now | Plain-English guides for moving from Discord to Fluxer, built and maintained by StuxieDev for FluxerHost | [fluxer-now.stuxie.dev](https://fluxer-now.stuxie.dev) | — (private) |
 | Fluxer.Life | **In development.** An unofficial fan project for Fluxer: a joke life-status page with four silly needs to keep topped up | [fluxer.life](https://fluxer.life) | — (private) |
 | StuxieDev Links | StuxieDev's one-screen links page: a tile for each place to find StuxieDev | [links.stuxie.dev](https://links.stuxie.dev) | — (private) |
-| Get your own Kat | The pixel kat from stuxie.dev that follows your pointer, for any site (like oneko): a script tag, a userscript, a kat picker for the bi kat or the Ridgwell cats, and oneko spritesheets | [kat.stuxie.dev](https://kat.stuxie.dev) | Part of [StuxieDev/Website](https://github.com/StuxieDev/Website) |
+| Get your own Kat | The pixel kat from stuxie.dev that follows your pointer, for any site (like oneko): a script tag, a userscript and a bookmarklet, with the bi kat, the Ridgwell cats, twenty breeds or one you make yourself, and oneko spritesheets | [kat.stuxie.dev](https://kat.stuxie.dev) | [StuxieDev/Kat](https://github.com/StuxieDev/Kat) |
 | RoboStux | All-in-one bot: moderation, utilities, fun, and automation | [robo.st](https://robo.st) | [RoboStux](https://github.com/RoboStux) (org) |
 | SNAIRK | Satirical parody of snarky AI chat products (no real AI) | [snairk.stuxie.dev](https://snairk.stuxie.dev) | [StuxieDev/SNAIRK](https://github.com/StuxieDev/SNAIRK) |
 | StuxieDev Archives | Archive of retired StuxieDev projects | [archives.stuxie.dev](https://archives.stuxie.dev) | — (private) |
