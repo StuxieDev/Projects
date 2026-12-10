@@ -4,6 +4,13 @@ All notable changes to StuxieDev Projects are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Date Versioning](https://datevers.ing) since v26.10.23 (`YY.MM.DD`, the UTC release date, with `-1`, `-2`… for later releases the same day); earlier releases used [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v26.12.10-1
+
+### Changed
+
+- **Get your own Kat has its own repository and site**, with twenty breeds and a kat maker: its card and README row say
+  so, and the README links StuxieDev/Kat.
+
 ## v26.12.10
 
 ### Changed
