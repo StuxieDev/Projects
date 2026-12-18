@@ -82,6 +82,13 @@ check("the embed escaper never prints a literal $1 (markdown in titles is backsl
   assert(!/discord:component-embed[^]*?\$1/.test(home.split("</head>")[0]));
 });
 
+check("the home page lists the fluxer.name profile card for rel=\"me\" verification at all three addresses", () => {
+  const head = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").split("</head>")[0];
+  for (const href of ["https://fluxer.name/stuxiedev", "https://stuxiedev.fluxer.name", "https://name.stuxie.dev"]) {
+    assert(head.includes(`<link rel="me" href="${href}">`), href);
+  }
+});
+
 check("favicon.ico is a PNG-in-ICO with 16, 32 and 48", () => {
   const b = fs.readFileSync(path.join(ROOT, "favicon.ico"));
   assert.strictEqual(b.readUInt16LE(2), 1);
